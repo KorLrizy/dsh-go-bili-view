@@ -2,6 +2,12 @@
 
 [项目首页](../README.md) · [跨框架实现指南](IMPLEMENTATION.md)
 
+## 1.3.2：修复单发 BV 号时的会话错误
+
+旧版的自动提示可以构造，但在写入会话时被 DSH v4 拒绝，出现 `format v4 message requires a producer-owned source kind`。新版使用 `source.kind = 'plugin:local-bili-view'`，不再写旧的 `source.plugin`。仅处理直接用户消息，同一次决策里已有本插件提示时不再追加。此修复不改写历史会话。
+
+`npm test` 使用固定版本的 v4 校验包验证 BV 号、链接、UID、cv 和评论海报；保留旧格式失败对照，覆盖 `agent/inbox/spliced` 与 `user/message`。`npm run test:dsh` 额外通过本机引擎构造消息并检查实际使用的 `user/message` 追加事件。只测试 `createUserMessage` 返回成功不足以保证消息能入库。
+
 ## 1.3.1 为什么单独发布
 
 1.3.0 是本机插件；1.3.1 是面向公开仓库的整理版。名称保留 `local-bili-view`，避免改掉 DSH-Go 插件身份。GitHub 仓库名是 `dsh-go-bili-view`。`private: true` 只禁止误发 npm，和 GitHub 可见性无关。

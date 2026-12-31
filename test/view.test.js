@@ -44,7 +44,9 @@ test('分享文案、短链、分 P 与外站拒绝', async () => {
   assert.ok(!onlyLink('查评论 https://b23.tv/aBcD'))
 })
 test('自动概览保留已有消息和拒绝决定，不改写提问', async () => {
-  const messages = [{ role: 'user', content: [{ type: 'text', text: video.bvid }] }]
+  const messages = [
+    { role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: video.bvid }] },
+  ]
   const decision = { kind: 'enter', messages, startsRequestSeries: true }
   const revised = await preStep(
     { messages },

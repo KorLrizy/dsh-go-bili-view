@@ -7,6 +7,7 @@ import { Cache } from '../lib/cache.js'
 import { management, account } from '../lib/panel.js'
 import { tool, preStep } from '../lib/index.js'
 import { inputSchema } from '../lib/contract.js'
+import { host } from '../lib/dsh.js'
 const signal = new AbortController().signal
 const video = { bvid: 'BV1xx411c7mD', aid: 42, p: 4, cid: 123, duration: 400 }
 function temp(t, cap) {
@@ -87,10 +88,28 @@ test('DSH 工具返回结构与图片附件', async (t) => {
   assert.ok(d.output.presentationMeta(args, r)['dsh-go/view'])
 })
 
-test('DSH 参数与便携定义一致，原生消息能实际构造', async () => {
+test('DSH 参数与便携定义一致，自动提示通过当前宿主的 v4 入库校验', async () => {
   const d = tool({}, {})
   assert.deepEqual(d.parameters.properties.action.enum, inputSchema.properties.action.enum)
-  const messages = [{ role: 'user', content: [{ type: 'text', text: video.bvid }] }]
+  const { createUserMessage } = host('@deepseek-ai/dsh-llm')
+  const { assertV4RowAdmission, assertReleasedV4Relationships } = host(
+    '@deepseek-ai/dsh-session-format-v3-to-v4',
+  )
+  const messages = [
+    createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: video.bvid }] }),
+  ]
   const result = await preStep({ messages, signal }, async () => ({ kind: 'enter', messages }))
-  assert.equal(result.messages.at(-1).source.plugin, 'local-bili-view')
+  const events = result.messages.map((data, seq) => ({
+    seq,
+    type: 'user/message',
+    surfaceOp: 'append',
+    data,
+  }))
+  for (const event of events) assertV4RowAdmission(event)
+  assertReleasedV4Relationships(
+    { events, inheritedEventCount: 0, header: { id: 'test' } },
+    new Set(['user/message']),
+  )
+  assert.equal(result.messages.at(-1).source.kind, 'plugin:local-bili-view')
+  assert.ok(!Object.hasOwn(result.messages.at(-1).source, 'plugin'))
 })

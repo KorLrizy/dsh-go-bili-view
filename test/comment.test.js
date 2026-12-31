@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import test from 'node:test'
+import { assertV4RowAdmission } from '@deepseek-ai/dsh-session-format-v3-to-v4'
 import assert from 'node:assert/strict'
 import qrCode from 'qrcode-generator'
 import { target, parse, onlyLink } from '../lib/links.js'
@@ -215,6 +216,8 @@ test('单张真实二维码样式的模拟海报可在聊天前置步骤离线�
     (x) => x,
   )
   assert.equal(result.messages.length, 2)
+  assertV4RowAdmission({ type: 'agent/inbox/spliced', data: { inserted: result.messages } })
+  assert.equal(result.messages.at(-1).source.kind, 'plugin:local-bili-view')
   assert.ok(result.messages.at(-1).content[0].text.includes(short))
   assert.ok(result.startsRequestSeries)
   assert.equal(await decodePoster(tile, true, signal), short)
@@ -238,5 +241,7 @@ test('单张真实二维码样式的模拟海报可在聊天前置步骤离线�
     (x) => x,
   )
   assert.match(warning.messages.at(-1).content[0].text, /未识别到有效/)
+  assertV4RowAdmission({ type: 'user/message', data: warning.messages.at(-1) })
+  assert.equal(warning.messages.at(-1).source.kind, 'plugin:local-bili-view')
   assert.ok(inputSchema.properties.action.enum.includes('comment'))
 })
