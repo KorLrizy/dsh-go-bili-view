@@ -1,0 +1,76 @@
+{
+  "name": "local-bili-view",
+  "version": "1.3.1",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KorLrizy/dsh-go-bili-view.git"
+  },
+  "description": "用 UID 浏览 UP 主空间，检索投稿、动态、专栏和合集。看视频、图文、评论与分享海报。",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./core": "./lib/core.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "examples"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.2",
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "qrcode-generator": "2.0.4",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:dsh": "node --test integration/*.test.js",
+    "format": "prettier --write lib test examples/*.mjs integration package.json",
+    "check": "prettier --check lib test examples/*.mjs integration package.json && npm test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "看 B 站",
+      "en": "Bilibili viewer"
+    },
+    "icon": "play-video",
+    "contributes": {
+      "panels": [
+        {
+          "id": "bili-manage",
+          "title": "看 B 站",
+          "icon": "play-video",
+          "placement": [
+            "session.tab",
+            "features",
+            "plugin"
+          ]
+        }
+      ]
+    }
+  }
+}
